@@ -29,7 +29,7 @@ export default function UploadPage() {
   const [semester, setSemester] = useState('1');
   const [subjectCode, setSubjectCode] = useState('');
   const [subjectName, setSubjectName] = useState('');
-  const [examYear, setExamYear] = useState(String(new Date().getFullYear()));
+  const [examYear, setExamYear] = useState('2026');
   const [examType, setExamType] = useState('End-Sem');
 
   const [submitting, setSubmitting] = useState(false);
