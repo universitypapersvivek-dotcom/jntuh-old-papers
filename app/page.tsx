@@ -29,7 +29,7 @@ export default function HomePage() {
   const [branch, setBranch] = useState('All');
   const [regulation, setRegulation] = useState('All');
   const [semester, setSemester] = useState('All');
-
+const [examYear, setExamYear] = useState('2026');
   useEffect(() => {
     async function fetchPapers() {
       setLoading(true);
