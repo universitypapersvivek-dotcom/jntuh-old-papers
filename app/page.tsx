@@ -6,7 +6,7 @@ import { Download, Eye, FileText, Search, Upload } from 'lucide-react';
 import { supabase, QuestionPaper } from '@/lib/supabase';
 
 const BRANCHES = [
-  'CSE',
+  'Common (All Branches)', 'CSE',
   'CSE (Cyber Security)',
   'CSE (AI & ML) - CSM',
   'CSE (IDP)',
@@ -59,7 +59,7 @@ export default function HomePage() {
     const matchesSearch =
       paper.subject_name.toLowerCase().includes(search.toLowerCase()) ||
       paper.subject_code.toLowerCase().includes(search.toLowerCase());
-    const matchesBranch = branch === 'All' || paper.branch === branch;
+    const matchesBranch = branch === 'All' || (paper.branch === branch || paper.branch === 'Common (All Branches)');
     const matchesYear = !year || paper.regulation === year;
     const matchesSem = !semester || String(paper.semester) === semester;
 
