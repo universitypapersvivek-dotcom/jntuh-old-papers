@@ -22,14 +22,16 @@ const BRANCHES = [
   'BIO',
 ];
 
+const YEARS = ['1st Year', '2nd Year', '3rd Year', '4th Year'];
+
 export default function HomePage() {
   const [papers, setPapers] = useState<QuestionPaper[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [branch, setBranch] = useState('All');
-  const [regulation, setRegulation] = useState('All');
-  const [semester, setSemester] = useState('All');
-const [examYear, setExamYear] = useState('2026');
+  const [year, setYear] = useState('');
+  const [semester, setSemester] = useState('');
+
   useEffect(() => {
     async function fetchPapers() {
       setLoading(true);
@@ -48,15 +50,20 @@ const [examYear, setExamYear] = useState('2026');
     fetchPapers();
   }, []);
 
+  function handleYearChange(selectedYear: string) {
+    setYear(selectedYear);
+    setSemester('');
+  }
+
   const filteredPapers = papers.filter((paper) => {
     const matchesSearch =
       paper.subject_name.toLowerCase().includes(search.toLowerCase()) ||
       paper.subject_code.toLowerCase().includes(search.toLowerCase());
     const matchesBranch = branch === 'All' || paper.branch === branch;
-    const matchesReg = regulation === 'All' || paper.regulation === regulation;
-    const matchesSem = semester === 'All' || String(paper.semester) === semester;
+    const matchesYear = !year || paper.regulation === year;
+    const matchesSem = !semester || String(paper.semester) === semester;
 
-    return matchesSearch && matchesBranch && matchesReg && matchesSem;
+    return matchesSearch && matchesBranch && matchesYear && matchesSem;
   });
 
   return (
@@ -117,14 +124,14 @@ const [examYear, setExamYear] = useState('2026');
             </select>
 
             <select
-              value={regulation}
-              onChange={(e) => setRegulation(e.target.value)}
+              value={year}
+              onChange={(e) => handleYearChange(e.target.value)}
               className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#1b365d] focus:outline-none"
             >
-              <option value="All">All Regulations</option>
-              {['R25', 'R22', 'R18'].map((r) => (
-                <option key={r} value={r}>
-                  {r}
+              <option value="">All Years</option>
+              {YEARS.map((y) => (
+                <option key={y} value={y}>
+                  {y}
                 </option>
               ))}
             </select>
@@ -132,14 +139,18 @@ const [examYear, setExamYear] = useState('2026');
             <select
               value={semester}
               onChange={(e) => setSemester(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#1b365d] focus:outline-none"
+              disabled={!year}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#1b365d] focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
             >
-              <option value="All">All Semesters</option>
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
-                <option key={s} value={String(s)}>
-                  Semester {s}
-                </option>
-              ))}
+              {!year ? (
+                <option value="">Select Year First</option>
+              ) : (
+                <>
+                  <option value="">All Semesters</option>
+                  <option value="1">1st Semester</option>
+                  <option value="2">2nd Semester</option>
+                </>
+              )}
             </select>
           </div>
         </div>
@@ -174,7 +185,11 @@ const [examYear, setExamYear] = useState('2026');
                       {paper.regulation}
                     </span>
                     <span className="rounded-md bg-slate-100 px-2 py-0.5 text-slate-700">
-                      Sem {paper.semester}
+                      {paper.semester === 1
+                        ? '1st Sem'
+                        : paper.semester === 2
+                          ? '2nd Sem'
+                          : `Sem ${paper.semester}`}
                     </span>
                     <span className="ml-auto text-slate-500">
                       {paper.exam_year} • {paper.exam_type}

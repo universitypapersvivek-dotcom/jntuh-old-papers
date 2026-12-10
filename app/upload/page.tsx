@@ -22,24 +22,39 @@ const BRANCHES = [
   'BIO',
 ];
 
+const YEARS = ['1st Year', '2nd Year', '3rd Year', '4th Year'];
+
 export default function UploadPage() {
   const [file, setFile] = useState<File | null>(null);
   const [branch, setBranch] = useState('CSE');
-  const [regulation, setRegulation] = useState('R25');
-  const [semester, setSemester] = useState('1');
+  const [year, setYear] = useState('');
+  const [semester, setSemester] = useState('');
   const [subjectCode, setSubjectCode] = useState('');
   const [subjectName, setSubjectName] = useState('');
-  const [examYear, setExamYear] = useState('2026');
+  const [examYear, setExamYear] = useState(String(new Date().getFullYear()));
   const [examType, setExamType] = useState('End-Sem');
 
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
+  function handleYearChange(selectedYear: string) {
+    setYear(selectedYear);
+    setSemester('');
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setErrorMsg('');
 
+    if (!year) {
+      setErrorMsg('Please select a Year.');
+      return;
+    }
+    if (!semester) {
+      setErrorMsg('Please select a Semester.');
+      return;
+    }
     if (!file) {
       setErrorMsg('Please select a PDF file.');
       return;
@@ -69,7 +84,7 @@ export default function UploadPage() {
 
       const { error: dbError } = await supabase.from('papers').insert({
         branch,
-        regulation,
+        regulation: year,
         semester: Number(semester),
         subject_code: cleanCode,
         subject_name: subjectName.trim(),
@@ -130,6 +145,8 @@ export default function UploadPage() {
                 onClick={() => {
                   setSubmitted(false);
                   setFile(null);
+                  setYear('');
+                  setSemester('');
                   setSubjectCode('');
                   setSubjectName('');
                 }}
@@ -152,7 +169,7 @@ export default function UploadPage() {
                   <select
                     value={branch}
                     onChange={(e) => setBranch(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#1b365d] focus:outline-none"
                   >
                     {BRANCHES.map((b) => (
                       <option key={b} value={b}>
@@ -164,16 +181,20 @@ export default function UploadPage() {
 
                 <div>
                   <label className="block text-xs font-semibold uppercase text-slate-600">
-                    Regulation
+                    Year
                   </label>
                   <select
-                    value={regulation}
-                    onChange={(e) => setRegulation(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    required
+                    value={year}
+                    onChange={(e) => handleYearChange(e.target.value)}
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#1b365d] focus:outline-none"
                   >
-                    {['R25', 'R22', 'R18'].map((r) => (
-                      <option key={r} value={r}>
-                        {r}
+                    <option value="" disabled>
+                      Select Year
+                    </option>
+                    {YEARS.map((y) => (
+                      <option key={y} value={y}>
+                        {y}
                       </option>
                     ))}
                   </select>
@@ -184,15 +205,17 @@ export default function UploadPage() {
                     Semester
                   </label>
                   <select
+                    required
                     value={semester}
                     onChange={(e) => setSemester(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    disabled={!year}
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#1b365d] focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
                   >
-                    {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
-                      <option key={s} value={s}>
-                        Semester {s}
-                      </option>
-                    ))}
+                    <option value="" disabled>
+                      {year ? 'Select Semester' : 'Select Year First'}
+                    </option>
+                    <option value="1">1st Semester</option>
+                    <option value="2">2nd Semester</option>
                   </select>
                 </div>
               </div>
@@ -208,7 +231,7 @@ export default function UploadPage() {
                     placeholder="e.g., CH2508"
                     value={subjectCode}
                     onChange={(e) => setSubjectCode(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1b365d] focus:outline-none"
                   />
                 </div>
 
@@ -222,7 +245,7 @@ export default function UploadPage() {
                     placeholder="e.g., Mechanical Operations"
                     value={subjectName}
                     onChange={(e) => setSubjectName(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1b365d] focus:outline-none"
                   />
                 </div>
               </div>
@@ -239,7 +262,7 @@ export default function UploadPage() {
                     max="2030"
                     value={examYear}
                     onChange={(e) => setExamYear(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1b365d] focus:outline-none"
                   />
                 </div>
 
@@ -250,7 +273,7 @@ export default function UploadPage() {
                   <select
                     value={examType}
                     onChange={(e) => setExamType(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#1b365d] focus:outline-none"
                   >
                     {['End-Sem', 'Mid-1', 'Mid-2', 'Supplementary'].map((t) => (
                       <option key={t} value={t}>
