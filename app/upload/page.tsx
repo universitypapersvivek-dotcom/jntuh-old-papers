@@ -6,6 +6,7 @@ import { ArrowLeft, CheckCircle2, UploadCloud } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
 const BRANCHES = [
+  'Common (All Branches)',
   'CSE',
   'CSE (Cyber Security)',
   'CSE (AI & ML) - CSM',
@@ -26,7 +27,7 @@ const YEARS = ['1st Year', '2nd Year', '3rd Year', '4th Year'];
 
 export default function UploadPage() {
   const [file, setFile] = useState<File | null>(null);
-  const [branch, setBranch] = useState('CSE');
+  const [branch, setBranch] = useState('Common (All Branches)');
   const [year, setYear] = useState('');
   const [semester, setSemester] = useState('');
   const [subjectCode, setSubjectCode] = useState('');
@@ -95,6 +96,21 @@ export default function UploadPage() {
       });
 
       if (dbError) throw dbError;
+
+      await fetch('/api/notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          branch,
+          regulation: year,
+          semester,
+          subject_code: cleanCode,
+          subject_name: subjectName.trim(),
+          exam_year: examYear,
+          exam_type: examType,
+          file_url: urlData.publicUrl,
+        }),
+      }).catch(() => {});
 
       setSubmitted(true);
     } catch (err: unknown) {
@@ -228,7 +244,7 @@ export default function UploadPage() {
                   <input
                     type="text"
                     required
-                    placeholder="e.g., CH2508"
+                    placeholder="e.g., MA101BS"
                     value={subjectCode}
                     onChange={(e) => setSubjectCode(e.target.value)}
                     className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1b365d] focus:outline-none"
@@ -242,7 +258,7 @@ export default function UploadPage() {
                   <input
                     type="text"
                     required
-                    placeholder="e.g., Mechanical Operations"
+                    placeholder="e.g., Matrices and Calculus"
                     value={subjectName}
                     onChange={(e) => setSubjectName(e.target.value)}
                     className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1b365d] focus:outline-none"
