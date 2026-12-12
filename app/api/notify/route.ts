@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+
 function escapeHtml(text: unknown) {
   return String(text ?? '')
     .replace(/&/g, '&amp;')
@@ -9,8 +10,8 @@ function escapeHtml(text: unknown) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const token = process.env.9121770387:AAE5s_MMGxcuYoxwyndJD20dy04nJtYY-rM;
-    const chatId = process.env.:8203053928;
+    const token = process.env.TELEGRAM_BOT_TOKEN;
+    const chatId = process.env.TELEGRAM_CHAT_ID;
 
     if (!token || !chatId) {
       return NextResponse.json({ ok: false }, { status: 500 });
