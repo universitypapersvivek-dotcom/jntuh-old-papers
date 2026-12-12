@@ -323,7 +323,7 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={() => {
-                      const text = `?? *${paper.subject_name}* (${paper.subject_code})\n?? ${paper.branch} • ${paper.regulation} • Sem ${paper.semester} (${paper.exam_year} ${paper.exam_type})\n\nDownload JNTUH Old Question Paper here:\n${window.location.origin}`;
+                      const text = `?? *${paper.subject_name}* (${paper.subject_code})\n?? ${paper.branch} ï¿½ ${paper.regulation} ï¿½ Sem ${paper.semester} (${paper.exam_year} ${paper.exam_type})\n\nDownload JNTUH Old Question Paper here:\n${window.location.origin}`;
                       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
                     }}
                     title="Share on WhatsApp"
@@ -487,7 +487,8 @@ export default function HomePage() {
                   {reqSubmitting ? 'Submitting Request...' : 'Submit Request'}
                 </button>
               </form>
-            )}
+ 
+ )}
           </div>
         </div>
       )}
