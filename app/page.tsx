@@ -7,6 +7,7 @@ import {
   Download,
   Eye,
   FileText,
+  Mail,
   MessageSquarePlus,
   Search,
   Upload,
@@ -176,7 +177,16 @@ export default function HomePage() {
               <p className="text-[11px] font-semibold tracking-wider text-amber-700 uppercase">
                 Gateway to Excellence
               </p>
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-slate-200/80 pt-1"><span className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-[#1b365d]"><span className="h-1.5 w-1.5 rounded-full bg-amber-500"></span>FOUNDER : VIVEK</span><span className="text-xs text-slate-300">|</span><span className="text-[11px] font-semibold text-slate-600">CO-FOUNDERS : <span className="font-bold text-[#1b365d]">Lokesh &amp; Ranjeeth</span></span></div>
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-slate-200/80 pt-1">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-[#1b365d]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                  FOUNDER : VIVEK
+                </span>
+                <span className="text-xs text-slate-300">|</span>
+                <span className="text-[11px] font-semibold text-slate-600">
+                  CO-FOUNDERS : <span className="font-bold text-[#1b365d]">Lokesh &amp; Ranjeeth</span>
+                </span>
+              </div>
             </div>
           </div>
 
@@ -334,22 +344,28 @@ export default function HomePage() {
                     className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#1b365d] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#142947]"
                   >
                     <Download className="h-3.5 w-3.5" />
-                    Download ({(paper as QuestionPaper & { downloads?: number }).downloads ?? 0})
+                    <span>
+                      Download ({(paper as QuestionPaper & { downloads?: number }).downloads ?? 0})
+                    </span>
                   </a>
                   <button
-  type="button"
-  onClick={() => {
-    const text = `📄 *${paper.subject_name}* (${paper.subject_code})\n📚 ${paper.branch} • ${paper.regulation} • Sem ${paper.semester} (${paper.exam_year} ${paper.exam_type})\n\nDownload JNTUH Old Question Paper here:\n${window.location.origin}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
-  }}
-  title="Share on WhatsApp"
-  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100"
->
-  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current" aria-hidden="true">
-    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.32.02.51-.1.19-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.36 1.46.29.15.46.12.63-.07.17-.19.73-.85.93-1.14.19-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.13.07.72-.17 1.4z" />
-  </svg>
-  <span>Share</span>
- </button>
+                    type="button"
+                    onClick={() => {
+                      const text = `📄 *${paper.subject_name}* (${paper.subject_code})\n📚 ${paper.branch} • ${paper.regulation} • Sem ${paper.semester} (${paper.exam_year} ${paper.exam_type})\n\nDownload JNTUH Old Question Paper here:\n${window.location.origin}`;
+                      window.open(
+                        `https://wa.me/?text=${encodeURIComponent(text)}`,
+                        '_blank',
+                        'noopener,noreferrer'
+                      );
+                    }}
+                    title="Share on WhatsApp"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100"
+                  >
+                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current" aria-hidden="true">
+                      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.32.02.51-.1.19-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.36 1.46.29.15.46.12.63-.07.17-.19.73-.85.93-1.14.19-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.13.07.72-.17 1.4z" />
+                    </svg>
+                    <span>Share</span>
+                  </button>
                 </div>
               </div>
             ))}
@@ -503,11 +519,32 @@ export default function HomePage() {
                   {reqSubmitting ? 'Submitting Request...' : 'Submit Request'}
                 </button>
               </form>
- 
- )}
+            )}
           </div>
         </div>
       )}
+
+      {/* Floating Gmail Help Button */}
+      <a
+        href="mailto:universitypapersvivek@gmail.com
+?subject=JNTUH%20Old%20Papers%20-%20Need%20Help&body=Hi%2C%0A%0AI%20am%20having%20trouble%20downloading%20or%20finding%20a%20paper%20on%20the%20website.%0A%0ASubject%20%2F%20Issue%3A%20"
+        onClick={(e) => {
+          const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+          if (!isMobile) {
+            e.preventDefault();
+            window.open(
+              'https://mail.google.com/mail/?view=cm&fs=1&to=your-email@gmail.com&su=JNTUH%20Old%20Papers%20-%20Need%20Help&body=Hi%2C%0A%0AI%20am%20having%20trouble%20downloading%20or%20finding%20a%20paper%20on%20the%20website.%0A%0ASubject%20%2F%20Issue%3A%20',
+              '_blank',
+              'noopener,noreferrer'
+            );
+          }
+        }}
+        title="Having trouble? Contact via Gmail"
+        className="fixed right-5 bottom-5 z-40 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 shadow-lg transition hover:border-red-300 hover:bg-red-50 hover:text-red-700"
+      >
+        <Mail className="h-4 w-4 text-red-600" />
+        <span>Having trouble? Contact us</span>
+      </a>
     </main>
   );
 }
