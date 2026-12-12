@@ -188,6 +188,19 @@ export default function HomePage() {
       {/* Search & Filters */}
       <section className="mx-auto max-w-5xl px-4 pt-6">
         <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-3 py-0.5 text-xs font-semibold text-[#1b365d]">
+              Founder : VIVEK
+            </span>
+            <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-3 py-0.5 text-xs font-semibold text-[#1b365d]">
+              Co founder : Lokesh &amp; Ranjeeth
+            </span>
+          </div>
+
+          <div className="relative">
+            <Search className="absolute top-3 left-3.5 h-4 w-4 text-slate-400" />
+      <section className="mx-auto max-w-5xl px-4 pt-6">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
           <div className="relative">
             <Search className="absolute top-3 left-3.5 h-4 w-4 text-slate-400" />
             <input
