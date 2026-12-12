@@ -42,6 +42,21 @@ export default function HomePage() {
   const [year, setYear] = useState('');
   const [semester, setSemester] = useState('');
 
+  const handleDownload = async (paper: QuestionPaper) => {
+    setPapers((prev) =>
+      prev.map((p) =>
+        p.id === paper.id
+          ? {
+              ...p,
+              downloads:
+                ((p as QuestionPaper & { downloads?: number }).downloads ?? 0) + 1,
+            }
+          : p
+      )
+    );
+    await supabase.rpc('increment_downloads', { paper_id: String(paper.id) });
+  };
+
   // Request Paper Modal States
   const [showRequestModal, setShowRequestModal] = useState(false);
   const [reqBranch, setReqBranch] = useState('CSE');
@@ -315,10 +330,11 @@ export default function HomePage() {
                   <a
                     href={`${paper.file_url}?download=`}
                     download
+                    onClick={() => handleDownload(paper)}
                     className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#1b365d] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#142947]"
                   >
                     <Download className="h-3.5 w-3.5" />
-                    Download
+                    Download ({(paper as QuestionPaper & { downloads?: number }).downloads ?? 0})
                   </a>
                   <button
   type="button"
