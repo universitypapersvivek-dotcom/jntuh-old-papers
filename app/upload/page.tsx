@@ -7,7 +7,7 @@ import { supabase } from '@/lib/supabase';
 
 const BRANCHES = [
   'Common (All Branches)',
-  'Common (All Branches)', 'CSE',
+  'CSE',
   'CSE (Cyber Security)',
   'CSE (AI & ML) - CSM',
   'CSE (IDP)',
