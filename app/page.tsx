@@ -199,10 +199,6 @@ export default function HomePage() {
 
           <div className="relative">
             <Search className="absolute top-3 left-3.5 h-4 w-4 text-slate-400" />
-      <section className="mx-auto max-w-5xl px-4 pt-6">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-          <div className="relative">
-            <Search className="absolute top-3 left-3.5 h-4 w-4 text-slate-400" />
             <input
               type="text"
               placeholder="Search by subject code or subject name..."
