@@ -161,6 +161,7 @@ export default function HomePage() {
               <p className="text-[11px] font-semibold tracking-wider text-amber-700 uppercase">
                 Gateway to Excellence
               </p>
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-slate-200/80 pt-1"><span className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-[#1b365d]"><span className="h-1.5 w-1.5 rounded-full bg-amber-500"></span>FOUNDER : VIVEK</span><span className="text-xs text-slate-300">|</span><span className="text-[11px] font-semibold text-slate-600">CO-FOUNDERS : <span className="font-bold text-[#1b365d]">Lokesh &amp; Ranjeeth</span></span></div>
             </div>
           </div>
 
@@ -188,7 +189,6 @@ export default function HomePage() {
       {/* Search & Filters */}
       <section className="mx-auto max-w-5xl px-4 pt-6">
         <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-          <div className="mb-3.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-lg border border-amber-200/80 border-l-4 border-l-[#1b365d] bg-gradient-to-r from-amber-50/70 via-white to-slate-50/80 px-3.5 py-2"><div className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-amber-500"></span><span className="text-[11px] font-bold tracking-wider text-amber-800 uppercase">Founder :</span><span className="text-xs font-extrabold tracking-wide text-[#1b365d]">VIVEK</span></div><span className="hidden text-slate-300 sm:inline">|</span><div className="flex items-center gap-1.5"><span className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">Co-Founders :</span><span className="text-xs font-bold text-[#1b365d]">Lokesh &amp; Ranjeeth</span></div></div>
           <div className="relative">
             <Search className="absolute top-3 left-3.5 h-4 w-4 text-slate-400" />
             <input
