@@ -2,11 +2,21 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Download, Eye, FileText, Search, Upload } from 'lucide-react';
+import {
+  CheckCircle2,
+  Download,
+  Eye,
+  FileText,
+  MessageSquarePlus,
+  Search,
+  Upload,
+  X,
+} from 'lucide-react';
 import { supabase, QuestionPaper } from '@/lib/supabase';
 
 const BRANCHES = [
-  'Common (All Branches)', 'CSE',
+  'Common (All Branches)',
+  'CSE',
   'CSE (Cyber Security)',
   'CSE (AI & ML) - CSM',
   'CSE (IDP)',
@@ -32,6 +42,17 @@ export default function HomePage() {
   const [year, setYear] = useState('');
   const [semester, setSemester] = useState('');
 
+  // Request Paper Modal States
+  const [showRequestModal, setShowRequestModal] = useState(false);
+  const [reqBranch, setReqBranch] = useState('CSE');
+  const [reqYear, setReqYear] = useState('');
+  const [reqSemester, setReqSemester] = useState('');
+  const [reqSubjectCode, setReqSubjectCode] = useState('');
+  const [reqSubjectName, setReqSubjectName] = useState('');
+  const [reqSubmitting, setReqSubmitting] = useState(false);
+  const [reqSuccess, setReqSuccess] = useState(false);
+  const [reqError, setReqError] = useState('');
+
   useEffect(() => {
     async function fetchPapers() {
       setLoading(true);
@@ -55,11 +76,67 @@ export default function HomePage() {
     setSemester('');
   }
 
+  function openRequestModal() {
+    setReqSuccess(false);
+    setReqError('');
+    if (branch !== 'All') setReqBranch(branch);
+    if (year) setReqYear(year);
+    if (semester) setReqSemester(semester);
+    if (search.trim()) setReqSubjectName(search.trim());
+    setShowRequestModal(true);
+  }
+
+  async function handleRequestSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setReqError('');
+
+    if (!reqYear || !reqSemester || !reqSubjectName.trim()) {
+      setReqError('Please select Year, Semester, and enter Subject Name.');
+      return;
+    }
+
+    setReqSubmitting(true);
+    try {
+      const { error } = await supabase.from('paper_requests').insert({
+        branch: reqBranch,
+        year: reqYear,
+        semester: reqSemester,
+        subject_code: reqSubjectCode.trim().toUpperCase(),
+        subject_name: reqSubjectName.trim(),
+        status: 'pending',
+      });
+
+      if (error) throw error;
+
+      await fetch('/api/notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'request',
+          branch: reqBranch,
+          regulation: reqYear,
+          semester: reqSemester,
+          subject_code: reqSubjectCode.trim().toUpperCase() || 'N/A',
+          subject_name: reqSubjectName.trim(),
+        }),
+      }).catch(() => {});
+
+      setReqSuccess(true);
+    } catch {
+      setReqError('Could not submit request. Please try again.');
+    } finally {
+      setReqSubmitting(false);
+    }
+  }
+
   const filteredPapers = papers.filter((paper) => {
     const matchesSearch =
       paper.subject_name.toLowerCase().includes(search.toLowerCase()) ||
       paper.subject_code.toLowerCase().includes(search.toLowerCase());
-    const matchesBranch = branch === 'All' || (paper.branch === branch || paper.branch === 'Common (All Branches)');
+    const matchesBranch =
+      branch === 'All' ||
+      paper.branch === branch ||
+      paper.branch === 'Common (All Branches)';
     const matchesYear = !year || paper.regulation === year;
     const matchesSem = !semester || String(paper.semester) === semester;
 
@@ -68,8 +145,9 @@ export default function HomePage() {
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
+      {/* Header */}
       <header className="border-b border-slate-200 bg-white shadow-xs">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3.5">
           <div className="flex items-center gap-3">
             <img
               src="/logo.png"
@@ -86,16 +164,28 @@ export default function HomePage() {
             </div>
           </div>
 
-          <Link
-            href="/upload"
-            className="inline-flex items-center gap-2 rounded-lg bg-[#1b365d] px-4 py-2 text-sm font-medium text-white shadow-xs transition hover:bg-[#142947]"
-          >
-            <Upload className="h-4 w-4" />
-            <span>Contribute Paper</span>
-          </Link>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={openRequestModal}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#1b365d] bg-white px-3.5 py-2 text-sm font-medium text-[#1b365d] transition hover:bg-slate-50"
+            >
+              <MessageSquarePlus className="h-4 w-4" />
+              <span>Request Paper</span>
+            </button>
+
+            <Link
+              href="/upload"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#1b365d] px-3.5 py-2 text-sm font-medium text-white shadow-xs transition hover:bg-[#142947]"
+            >
+              <Upload className="h-4 w-4" />
+              <span>Contribute Paper</span>
+            </Link>
+          </div>
         </div>
       </header>
 
+      {/* Search & Filters */}
       <section className="mx-auto max-w-5xl px-4 pt-6">
         <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
           <div className="relative">
@@ -156,18 +246,27 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Papers List */}
       <section className="mx-auto max-w-5xl px-4 py-6">
         {loading ? (
           <p className="py-12 text-center text-sm text-slate-500">Loading question papers...</p>
         ) : filteredPapers.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-white py-12 text-center">
+          <div className="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-12 text-center">
             <FileText className="mx-auto h-9 w-9 text-slate-400" />
             <p className="mt-2 text-sm font-medium text-slate-700">
-              No question papers match your filters.
+              No question papers match your filters yet.
             </p>
             <p className="mt-1 text-xs text-slate-500">
-              Click &ldquo;Contribute Paper&rdquo; at the top right to upload your PDF.
+              Need this paper? Let us know and it will be uploaded within 24 hours.
             </p>
+            <button
+              type="button"
+              onClick={openRequestModal}
+              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#1b365d] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#142947]"
+            >
+              <MessageSquarePlus className="h-4 w-4" />
+              Request This Question Paper
+            </button>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -226,6 +325,157 @@ export default function HomePage() {
           </div>
         )}
       </section>
+
+      {/* Request Question Paper Modal */}
+      {showRequestModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h2 className="text-lg font-bold text-[#1b365d]">Request a Question Paper</h2>
+                <p className="text-xs text-slate-500">
+                  Tell us which paper you need — we upload within 24 hrs.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowRequestModal(false)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {reqSuccess ? (
+              <div className="py-5 text-center">
+                <CheckCircle2 className="mx-auto h-11 w-11 text-emerald-600" />
+                <h3 className="mt-3 text-lg font-bold text-slate-900">Request Submitted!</h3>
+                <p className="mt-1.5 text-sm font-semibold text-emerald-700">
+                  It will be uploaded in 24 hrs.
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Please check back on JNTUH Old Papers tomorrow.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowRequestModal(false);
+                    setReqSuccess(false);
+                    setReqSubjectCode('');
+                    setReqSubjectName('');
+                  }}
+                  className="mt-5 w-full rounded-lg bg-[#1b365d] py-2.5 text-sm font-semibold text-white hover:bg-[#142947]"
+                >
+                  Done
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleRequestSubmit} className="mt-4 space-y-3.5">
+                {reqError && (
+                  <div className="rounded-lg bg-red-50 p-2.5 text-xs text-red-700">{reqError}</div>
+                )}
+
+                <div>
+                  <label className="block text-xs font-semibold uppercase text-slate-600">
+                    Branch
+                  </label>
+                  <select
+                    value={reqBranch}
+                    onChange={(e) => setReqBranch(e.target.value)}
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#1b365d] focus:outline-none"
+                  >
+                    {BRANCHES.map((b) => (
+                      <option key={b} value={b}>
+                        {b}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold uppercase text-slate-600">
+                      Year
+                    </label>
+                    <select
+                      required
+                      value={reqYear}
+                      onChange={(e) => {
+                        setReqYear(e.target.value);
+                        setReqSemester('');
+                      }}
+                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#1b365d] focus:outline-none"
+                    >
+                      <option value="" disabled>
+                        Select Year
+                      </option>
+                      {YEARS.map((y) => (
+                        <option key={y} value={y}>
+                          {y}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold uppercase text-slate-600">
+                      Semester
+                    </label>
+                    <select
+                      required
+                      value={reqSemester}
+                      onChange={(e) => setReqSemester(e.target.value)}
+                      disabled={!reqYear}
+                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#1b365d] focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
+                    >
+                      <option value="" disabled>
+                        {reqYear ? 'Select Sem' : 'Year First'}
+                      </option>
+                      <option value="1">1st Semester</option>
+                      <option value="2">2nd Semester</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold uppercase text-slate-600">
+                    Subject Code (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g., CS301PC"
+                    value={reqSubjectCode}
+                    onChange={(e) => setReqSubjectCode(e.target.value)}
+                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1b365d] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold uppercase text-slate-600">
+                    Subject Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g., Data Structures"
+                    value={reqSubjectName}
+                    onChange={(e) => setReqSubjectName(e.target.value)}
+                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1b365d] focus:outline-none"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={reqSubmitting}
+                  className="w-full rounded-lg bg-[#1b365d] py-2.5 text-sm font-semibold text-white transition hover:bg-[#142947] disabled:opacity-50"
+                >
+                  {reqSubmitting ? 'Submitting Request...' : 'Submit Request'}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </main>
   );
 }
