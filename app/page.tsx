@@ -145,10 +145,28 @@ export default function HomePage() {
     }
   }
 
+  function getSemPackLabel(
+    yearValue?: string | null,
+    semValue?: number | string | null
+  ) {
+    const yearNum = (yearValue ?? '').match(/^\d+/)?.[0];
+    const semNum = String(semValue ?? '').match(/\d+/)?.[0];
+    if (yearNum && semNum) return `${yearNum}-${semNum}`;
+    return `Sem ${semValue ?? ''}`.trim();
+  }
+
   const filteredPapers = papers.filter((paper) => {
+    const query = search.trim().toLowerCase();
+    const packLabel = getSemPackLabel(
+      paper.regulation,
+      paper.semester
+    ).toLowerCase();
     const matchesSearch =
-      paper.subject_name.toLowerCase().includes(search.toLowerCase()) ||
-      paper.subject_code.toLowerCase().includes(search.toLowerCase());
+      !query ||
+      (paper.subject_name ?? '').toLowerCase().includes(query) ||
+      (paper.subject_code ?? '').toLowerCase().includes(query) ||
+      (paper.branch ?? '').toLowerCase().includes(query) ||
+      packLabel.includes(query);
     const matchesBranch =
       branch === 'All' ||
       paper.branch === branch ||
@@ -184,7 +202,10 @@ export default function HomePage() {
                 </span>
                 <span className="text-xs text-slate-300">|</span>
                 <span className="text-[11px] font-semibold text-slate-600">
-                  CO-FOUNDERS : <span className="font-bold text-[#1b365d]">Lokesh &amp; Ranjeeth</span>
+                  CO-FOUNDERS :{' '}
+                  <span className="font-bold text-[#1b365d]">
+                    Lokesh &amp; Ranjeeth
+                  </span>
                 </span>
               </div>
             </div>
@@ -218,7 +239,7 @@ export default function HomePage() {
             <Search className="absolute top-3 left-3.5 h-4 w-4 text-slate-400" />
             <input
               type="text"
-              placeholder="Search by subject code or subject name..."
+              placeholder="Search by department, 1-1 / 1-2, or subject name..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full rounded-lg border border-slate-300 py-2.5 pr-4 pl-10 text-sm focus:border-[#1b365d] focus:outline-none"
@@ -275,7 +296,9 @@ export default function HomePage() {
       {/* Papers List */}
       <section className="mx-auto max-w-5xl px-4 py-6">
         {loading ? (
-          <p className="py-12 text-center text-sm text-slate-500">Loading question papers...</p>
+          <p className="py-12 text-center text-sm text-slate-500">
+            Loading question papers...
+          </p>
         ) : filteredPapers.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-12 text-center">
             <FileText className="mx-auto h-9 w-9 text-slate-400" />
@@ -306,10 +329,11 @@ export default function HomePage() {
                     <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[#1b365d]">
                       {paper.branch}
                     </span>
-                    <span className="rounded-md bg-amber-50 px-2 py-0.5 text-amber-800">
-                      {paper.regulation}
+                    <span className="rounded-md bg-amber-100 px-2 py-0.5 text-amber-900">
+                      {getSemPackLabel(paper.regulation, paper.semester)} Pack
                     </span>
                     <span className="rounded-md bg-slate-100 px-2 py-0.5 text-slate-700">
+                      {paper.regulation} •{' '}
                       {paper.semester === 1
                         ? '1st Sem'
                         : paper.semester === 2
@@ -321,10 +345,17 @@ export default function HomePage() {
                     </span>
                   </div>
 
-                  <p className="mt-2.5 text-xs font-bold tracking-wide text-slate-500 uppercase">
-                    {paper.subject_code}
-                  </p>
-                  <h2 className="text-base font-bold text-slate-900">{paper.subject_name}</h2>
+                  <h2 className="mt-2.5 text-base font-bold text-slate-900">
+                    {paper.subject_name}
+                  </h2>
+                  {paper.subject_code && (
+                    <p className="mt-1 text-xs text-slate-600">
+                      <span className="font-semibold text-slate-700">
+                        Subjects Included:{' '}
+                      </span>
+                      {paper.subject_code}
+                    </p>
+                  )}
                 </div>
 
                 <div className="mt-4 flex items-center gap-2 border-t border-slate-100 pt-3">
@@ -345,13 +376,23 @@ export default function HomePage() {
                   >
                     <Download className="h-3.5 w-3.5" />
                     <span>
-                      Download ({(paper as QuestionPaper & { downloads?: number }).downloads ?? 0})
+                      Download (
+                      {(paper as QuestionPaper & { downloads?: number })
+                        .downloads ?? 0}
+                      )
                     </span>
                   </a>
                   <button
                     type="button"
                     onClick={() => {
-                      const text = `📄 *${paper.subject_name}* (${paper.subject_code})\n📚 ${paper.branch} • ${paper.regulation} • Sem ${paper.semester} (${paper.exam_year} ${paper.exam_type})\n\nDownload JNTUH Old Question Paper here:\n${window.location.origin}`;
+                      const pack = getSemPackLabel(
+                        paper.regulation,
+                        paper.semester
+                      );
+                      const subjectsLine = paper.subject_code
+                        ? `Subjects: ${paper.subject_code}\n`
+                        : '';
+                      const text = `📄 *${paper.subject_name}* (${pack} Pack)\n📚 ${paper.branch} • ${paper.regulation} • Sem ${paper.semester} (${paper.exam_year} ${paper.exam_type})\n${subjectsLine}\nDownload JNTUH Old Question Paper here:\n${window.location.origin}`;
                       window.open(
                         `https://wa.me/?text=${encodeURIComponent(text)}`,
                         '_blank',
@@ -361,7 +402,11 @@ export default function HomePage() {
                     title="Share on WhatsApp"
                     className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100"
                   >
-                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      className="h-3.5 w-3.5 fill-current"
+                      aria-hidden="true"
+                    >
                       <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.32.02.51-.1.19-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.36 1.46.29.15.46.12.63-.07.17-.19.73-.85.93-1.14.19-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.13.07.72-.17 1.4z" />
                     </svg>
                     <span>Share</span>
@@ -379,7 +424,9 @@ export default function HomePage() {
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <h2 className="text-lg font-bold text-[#1b365d]">Request a Question Paper</h2>
+                <h2 className="text-lg font-bold text-[#1b365d]">
+                  Request a Question Paper
+                </h2>
                 <p className="text-xs text-slate-500">
                   Tell us which paper you need — we upload within 24 hrs.
                 </p>
@@ -396,7 +443,9 @@ export default function HomePage() {
             {reqSuccess ? (
               <div className="py-5 text-center">
                 <CheckCircle2 className="mx-auto h-11 w-11 text-emerald-600" />
-                <h3 className="mt-3 text-lg font-bold text-slate-900">Request Submitted!</h3>
+                <h3 className="mt-3 text-lg font-bold text-slate-900">
+                  Request Submitted!
+                </h3>
                 <p className="mt-1.5 text-sm font-semibold text-emerald-700">
                   It will be uploaded in 24 hrs.
                 </p>
@@ -419,7 +468,9 @@ export default function HomePage() {
             ) : (
               <form onSubmit={handleRequestSubmit} className="mt-4 space-y-3.5">
                 {reqError && (
-                  <div className="rounded-lg bg-red-50 p-2.5 text-xs text-red-700">{reqError}</div>
+                  <div className="rounded-lg bg-red-50 p-2.5 text-xs text-red-700">
+                    {reqError}
+                  </div>
                 )}
 
                 <div>
@@ -526,8 +577,7 @@ export default function HomePage() {
 
       {/* Floating Gmail Help Button */}
       <a
-        href="mailto:universitypapersvivek@gmail.com
-?subject=JNTUH%20Old%20Papers%20-%20Need%20Help&body=Hi%2C%0A%0AI%20am%20having%20trouble%20downloading%20or%20finding%20a%20paper%20on%20the%20website.%0A%0ASubject%20%2F%20Issue%3A%20"
+        href="mailto:your-email@gmail.com?subject=JNTUH%20Old%20Papers%20-%20Need%20Help&body=Hi%2C%0A%0AI%20am%20having%20trouble%20downloading%20or%20finding%20a%20paper%20on%20the%20website.%0A%0ASubject%20%2F%20Issue%3A%20"
         onClick={(e) => {
           const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
           if (!isMobile) {
