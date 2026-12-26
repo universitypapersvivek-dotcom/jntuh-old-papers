@@ -25,6 +25,15 @@ const BRANCHES = [
 
 const YEARS = ['1st Year', '2nd Year', '3rd Year', '4th Year'];
 
+const EXAM_TYPES = [
+  'All-in-One(Mid + Sem)',
+  'End-Sem',
+  'Mid-1',
+  'Mid-2',
+  'Supplementary',
+  'Syllabus',
+];
+
 export default function UploadPage() {
   const [file, setFile] = useState<File | null>(null);
   const [branch, setBranch] = useState('Common (All Branches)');
@@ -38,6 +47,8 @@ export default function UploadPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+
+  const isSyllabus = examType === 'Syllabus';
 
   function handleYearChange(selectedYear: string) {
     setYear(selectedYear);
@@ -56,11 +67,26 @@ export default function UploadPage() {
       setErrorMsg('Please select a Semester.');
       return;
     }
+    if (!isSyllabus && !subjectCode.trim()) {
+      setErrorMsg('Please enter a Subject Code.');
+      return;
+    }
+    if (!subjectName.trim()) {
+      setErrorMsg(
+        isSyllabus
+          ? 'Please enter a Syllabus Name.'
+          : 'Please enter a Subject Name.'
+      );
+      return;
+    }
     if (!file) {
       setErrorMsg('Please select a PDF file.');
       return;
     }
-    if (file.type !== 'application/pdf') {
+    if (
+      file.type !== 'application/pdf' &&
+      !file.name.toLowerCase().endsWith('.pdf')
+    ) {
       setErrorMsg('Only PDF files are accepted.');
       return;
     }
@@ -72,22 +98,27 @@ export default function UploadPage() {
     setSubmitting(true);
 
     try {
-      const cleanCode = subjectCode.toUpperCase().replace(/[^A-Z0-9]/g, '');
-      const fileName = `${cleanCode}_${examYear}_${examType}_${Date.now()}.pdf`;
+      const trimmedCode = subjectCode.trim().toUpperCase();
+      const finalCode = trimmedCode || (isSyllabus ? 'SYLLABUS' : '');
+      const safeFileCode = finalCode.replace(/[^A-Z0-9]/g, '') || 'PAPER';
+      const safeFileType = examType.replace(/[^A-Za-z0-9]/g, '') || 'PDF';
+      const fileName = `${safeFileCode}_${examYear}_${safeFileType}_${Date.now()}.pdf`;
 
       const { error: uploadError } = await supabase.storage
         .from('papers')
-        .upload(fileName, file);
+        .upload(fileName, file, { contentType: 'application/pdf' });
 
       if (uploadError) throw uploadError;
 
-      const { data: urlData } = supabase.storage.from('papers').getPublicUrl(fileName);
+      const { data: urlData } = supabase.storage
+        .from('papers')
+        .getPublicUrl(fileName);
 
       const { error: dbError } = await supabase.from('papers').insert({
         branch,
         regulation: year,
         semester: Number(semester),
-        subject_code: cleanCode,
+        subject_code: finalCode,
         subject_name: subjectName.trim(),
         exam_year: Number(examYear),
         exam_type: examType,
@@ -104,7 +135,7 @@ export default function UploadPage() {
           branch,
           regulation: year,
           semester,
-          subject_code: cleanCode,
+          subject_code: finalCode,
           subject_name: subjectName.trim(),
           exam_year: examYear,
           exam_type: examType,
@@ -143,9 +174,11 @@ export default function UploadPage() {
               className="h-10 w-10 rounded-full border border-slate-200 object-contain p-0.5"
             />
             <div>
-              <h1 className="text-xl font-bold text-[#1b365d]">Upload a Question Paper</h1>
+              <h1 className="text-xl font-bold text-[#1b365d]">
+                Upload Question / Syllabus Paper
+              </h1>
               <p className="text-xs text-slate-500">
-                Submitted papers appear on JNTUH Old Papers once verified.
+                Submitted question papers and syllabus typically appear on JNTUH Old Papers once verified.
               </p>
             </div>
           </div>
@@ -153,9 +186,11 @@ export default function UploadPage() {
           {submitted ? (
             <div className="mt-6 rounded-lg bg-emerald-50 p-6 text-center text-emerald-900">
               <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600" />
-              <h2 className="mt-2 text-lg font-semibold">Thank you for contributing!</h2>
+              <h2 className="mt-2 text-lg font-semibold">
+                Thank you for contributing!
+              </h2>
               <p className="mt-1 text-sm text-emerald-700">
-                Your PDF has been queued for review and will go live shortly.
+                Your PDF has been queued for review and should go live shortly.
               </p>
               <button
                 onClick={() => {
@@ -168,13 +203,15 @@ export default function UploadPage() {
                 }}
                 className="mt-4 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700"
               >
-                Upload Another Paper
+                Upload Another Paper / Syllabus
               </button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
               {errorMsg && (
-                <div className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{errorMsg}</div>
+                <div className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+                  {errorMsg}
+                </div>
               )}
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -239,12 +276,16 @@ export default function UploadPage() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs font-semibold uppercase text-slate-600">
-                    Subject Code
+                    {isSyllabus
+                      ? 'Regulation / Code (Optional)'
+                      : 'Subject Code'}
                   </label>
                   <input
                     type="text"
-                    required
-                    placeholder="e.g., MA101BS"
+                    required={!isSyllabus}
+                    placeholder={
+                      isSyllabus ? 'e.g., R22 SYLLABUS' : 'e.g., MA101BS'
+                    }
                     value={subjectCode}
                     onChange={(e) => setSubjectCode(e.target.value)}
                     className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1b365d] focus:outline-none"
@@ -253,12 +294,16 @@ export default function UploadPage() {
 
                 <div>
                   <label className="block text-xs font-semibold uppercase text-slate-600">
-                    Subject Name
+                    {isSyllabus ? 'Syllabus Name / Details' : 'Subject Name'}
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g., Matrices and Calculus"
+                    placeholder={
+                      isSyllabus
+                        ? 'e.g., CSE 1-1 Full Syllabus'
+                        : 'e.g., Matrices and Calculus'
+                    }
                     value={subjectName}
                     onChange={(e) => setSubjectName(e.target.value)}
                     className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1b365d] focus:outline-none"
@@ -269,7 +314,7 @@ export default function UploadPage() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs font-semibold uppercase text-slate-600">
-                    Exam Year
+                    {isSyllabus ? 'Regulation / Year' : 'Exam Year'}
                   </label>
                   <input
                     type="number"
@@ -284,14 +329,14 @@ export default function UploadPage() {
 
                 <div>
                   <label className="block text-xs font-semibold uppercase text-slate-600">
-                    Exam Type
+                    Paper / Exam Type
                   </label>
                   <select
                     value={examType}
                     onChange={(e) => setExamType(e.target.value)}
                     className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#1b365d] focus:outline-none"
                   >
-                    {['End-Sem', 'Mid-1', 'Mid-2', 'Supplementary'].map((t) => (
+                    {EXAM_TYPES.map((t) => (
                       <option key={t} value={t}>
                         {t}
                       </option>
@@ -323,7 +368,9 @@ export default function UploadPage() {
                 disabled={submitting}
                 className="w-full rounded-lg bg-[#1b365d] py-2.5 text-sm font-semibold text-white transition hover:bg-[#142947] disabled:opacity-50"
               >
-                {submitting ? 'Uploading PDF...' : 'Submit Question Paper'}
+                {submitting
+                  ? 'Uploading PDF...'
+                  : 'Submit Question / Syllabus Paper'}
               </button>
             </form>
           )}
