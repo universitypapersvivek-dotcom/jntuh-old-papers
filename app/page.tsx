@@ -60,6 +60,9 @@ export default function HomePage() {
 
   // Request Paper Modal States
   const [showRequestModal, setShowRequestModal] = useState(false);
+  const [reqType, setReqType] = useState<'Question Paper' | 'Syllabus Paper'>(
+    'Question Paper'
+  );
   const [reqBranch, setReqBranch] = useState('CSE');
   const [reqYear, setReqYear] = useState('');
   const [reqSemester, setReqSemester] = useState('');
@@ -95,6 +98,7 @@ export default function HomePage() {
   function openRequestModal() {
     setReqSuccess(false);
     setReqError('');
+    setReqType('Question Paper');
     if (branch !== 'All') setReqBranch(branch);
     if (year) setReqYear(year);
     if (semester) setReqSemester(semester);
@@ -107,9 +111,20 @@ export default function HomePage() {
     setReqError('');
 
     if (!reqYear || !reqSemester || !reqSubjectName.trim()) {
-      setReqError('Please select Year, Semester, and enter Subject Name.');
+      setReqError(
+        reqType === 'Syllabus Paper'
+          ? 'Please select Year, Semester, and enter Syllabus Name.'
+          : 'Please select Year, Semester, and enter Subject Name.'
+      );
       return;
     }
+
+    const rawName = reqSubjectName.trim();
+    const formattedSubjectName =
+      reqType === 'Syllabus Paper' &&
+      !rawName.toUpperCase().startsWith('[SYLLABUS]')
+        ? `[SYLLABUS] ${rawName}`
+        : rawName;
 
     setReqSubmitting(true);
     try {
@@ -118,7 +133,7 @@ export default function HomePage() {
         year: reqYear,
         semester: reqSemester,
         subject_code: reqSubjectCode.trim().toUpperCase(),
-        subject_name: reqSubjectName.trim(),
+        subject_name: formattedSubjectName,
         status: 'pending',
       });
 
@@ -129,11 +144,14 @@ export default function HomePage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           type: 'request',
+          request_type: reqType,
           branch: reqBranch,
           regulation: reqYear,
           semester: reqSemester,
-          subject_code: reqSubjectCode.trim().toUpperCase() || 'N/A',
-          subject_name: reqSubjectName.trim(),
+          subject_code:
+            reqSubjectCode.trim().toUpperCase() ||
+            (reqType === 'Syllabus Paper' ? 'SYLLABUS' : 'N/A'),
+          subject_name: formattedSubjectName,
         }),
       }).catch(() => {});
 
@@ -239,7 +257,7 @@ export default function HomePage() {
             <Search className="absolute top-3 left-3.5 h-4 w-4 text-slate-400" />
             <input
               type="text"
-              placeholder="Search by department, 1-1 / 1-2, or subject name..."
+              placeholder="Search by department, 1-1 / 1-2, syllabus, or subject..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full rounded-lg border border-slate-300 py-2.5 pr-4 pl-10 text-sm focus:border-[#1b365d] focus:outline-none"
@@ -303,10 +321,10 @@ export default function HomePage() {
           <div className="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-12 text-center">
             <FileText className="mx-auto h-9 w-9 text-slate-400" />
             <p className="mt-2 text-sm font-medium text-slate-700">
-              No question papers match your filters yet.
+              No question papers or syllabus match your filters yet.
             </p>
             <p className="mt-1 text-xs text-slate-500">
-              Need this paper? Let us know and it will be uploaded within 24 hours.
+              Need a question paper or syllabus? Let us know and it will typically be uploaded within 24 hours.
             </p>
             <button
               type="button"
@@ -314,7 +332,7 @@ export default function HomePage() {
               className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#1b365d] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#142947]"
             >
               <MessageSquarePlus className="h-4 w-4" />
-              Request This Question Paper
+              Request Paper / Syllabus
             </button>
           </div>
         ) : (
@@ -418,17 +436,17 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* Request Question Paper Modal */}
+      {/* Request Question Paper / Syllabus Modal */}
       {showRequestModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h2 className="text-lg font-bold text-[#1b365d]">
-                  Request a Question Paper
+                  Request Paper / Syllabus
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Tell us which paper you need — we upload within 24 hrs.
+                  Request a question paper or syllabus — typically uploaded within 24 hrs.
                 </p>
               </div>
               <button
@@ -444,19 +462,22 @@ export default function HomePage() {
               <div className="py-5 text-center">
                 <CheckCircle2 className="mx-auto h-11 w-11 text-emerald-600" />
                 <h3 className="mt-3 text-lg font-bold text-slate-900">
-                  Request Submitted!
+                  {reqType === 'Syllabus Paper'
+                    ? 'Syllabus Request Submitted!'
+                    : 'Request Submitted!'}
                 </h3>
                 <p className="mt-1.5 text-sm font-semibold text-emerald-700">
-                  It will be uploaded in 24 hrs.
+                  It will typically be uploaded within 24 hrs.
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
-                  Please check back on JNTUH Old Papers tomorrow.
+                  Please check back on JNTUH Old Papers soon.
                 </p>
                 <button
                   type="button"
                   onClick={() => {
                     setShowRequestModal(false);
                     setReqSuccess(false);
+                    setReqType('Question Paper');
                     setReqSubjectCode('');
                     setReqSubjectName('');
                   }}
@@ -472,6 +493,36 @@ export default function HomePage() {
                     {reqError}
                   </div>
                 )}
+
+                <div>
+                  <label className="block text-xs font-semibold uppercase text-slate-600">
+                    Request Type
+                  </label>
+                  <div className="mt-1 grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setReqType('Question Paper')}
+                      className={`rounded-lg border px-3 py-2 text-xs font-semibold transition ${
+                        reqType === 'Question Paper'
+                          ? 'border-[#1b365d] bg-[#1b365d] text-white'
+                          : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      Question Paper
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setReqType('Syllabus Paper')}
+                      className={`rounded-lg border px-3 py-2 text-xs font-semibold transition ${
+                        reqType === 'Syllabus Paper'
+                          ? 'border-[#1b365d] bg-[#1b365d] text-white'
+                          : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      Syllabus Paper
+                    </button>
+                  </div>
+                </div>
 
                 <div>
                   <label className="block text-xs font-semibold uppercase text-slate-600">
@@ -537,11 +588,17 @@ export default function HomePage() {
 
                 <div>
                   <label className="block text-xs font-semibold uppercase text-slate-600">
-                    Subject Code (Optional)
+                    {reqType === 'Syllabus Paper'
+                      ? 'Regulation / Code (Optional)'
+                      : 'Subject Code (Optional)'}
                   </label>
                   <input
                     type="text"
-                    placeholder="e.g., CS301PC"
+                    placeholder={
+                      reqType === 'Syllabus Paper'
+                        ? 'e.g., R22 or SYLLABUS'
+                        : 'e.g., CS301PC'
+                    }
                     value={reqSubjectCode}
                     onChange={(e) => setReqSubjectCode(e.target.value)}
                     className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1b365d] focus:outline-none"
@@ -550,12 +607,18 @@ export default function HomePage() {
 
                 <div>
                   <label className="block text-xs font-semibold uppercase text-slate-600">
-                    Subject Name *
+                    {reqType === 'Syllabus Paper'
+                      ? 'Syllabus Name / Details *'
+                      : 'Subject Name *'}
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g., Data Structures"
+                    placeholder={
+                      reqType === 'Syllabus Paper'
+                        ? 'e.g., CSE 1-1 Full Syllabus'
+                        : 'e.g., Data Structures'
+                    }
                     value={reqSubjectName}
                     onChange={(e) => setReqSubjectName(e.target.value)}
                     className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1b365d] focus:outline-none"
@@ -567,8 +630,26 @@ export default function HomePage() {
                   disabled={reqSubmitting}
                   className="w-full rounded-lg bg-[#1b365d] py-2.5 text-sm font-semibold text-white transition hover:bg-[#142947] disabled:opacity-50"
                 >
-                  {reqSubmitting ? 'Submitting Request...' : 'Submit Request'}
+                  {reqSubmitting
+                    ? 'Submitting Request...'
+                    : reqType === 'Syllabus Paper'
+                      ? 'Submit Syllabus Request'
+                      : 'Submit Request'}
                 </button>
+
+                <div className="border-t border-slate-100 pt-3 text-center">
+                  <p className="text-[11px] text-slate-500">
+                    Already have the question paper or syllabus PDF?
+                  </p>
+                  <Link
+                    href="/upload"
+                    onClick={() => setShowRequestModal(false)}
+                    className="mt-1.5 inline-flex items-center justify-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100"
+                  >
+                    <Upload className="h-3.5 w-3.5" />
+                    <span>Upload Question / Syllabus Paper</span>
+                  </Link>
+                </div>
               </form>
             )}
           </div>
@@ -577,13 +658,13 @@ export default function HomePage() {
 
       {/* Floating Gmail Help Button */}
       <a
-        href="mailto:your-email@gmail.com?subject=JNTUH%20Old%20Papers%20-%20Need%20Help&body=Hi%2C%0A%0AI%20am%20having%20trouble%20downloading%20or%20finding%20a%20paper%20on%20the%20website.%0A%0ASubject%20%2F%20Issue%3A%20"
+        href="mailto:universitypapersvivek@gmail.com?subject=JNTUH%20Old%20Papers%20-%20Need%20Help&body=Hi%2C%0A%0AI%20am%20having%20trouble%20downloading%20or%20finding%20a%20paper%20on%20the%20website.%0A%0ASubject%20%2F%20Issue%3A%20"
         onClick={(e) => {
           const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
           if (!isMobile) {
             e.preventDefault();
             window.open(
-              'https://mail.google.com/mail/?view=cm&fs=1&to=your-email@gmail.com&su=JNTUH%20Old%20Papers%20-%20Need%20Help&body=Hi%2C%0A%0AI%20am%20having%20trouble%20downloading%20or%20finding%20a%20paper%20on%20the%20website.%0A%0ASubject%20%2F%20Issue%3A%20',
+              'https://mail.google.com/mail/?view=cm&fs=1&to=universitypapersvivek@gmail.com&su=JNTUH%20Old%20Papers%20-%20Need%20Help&body=Hi%2C%0A%0AI%20am%20having%20trouble%20downloading%20or%20finding%20a%20paper%20on%20the%20website.%0A%0ASubject%20%2F%20Issue%3A%20',
               '_blank',
               'noopener,noreferrer'
             );
@@ -598,3 +679,4 @@ export default function HomePage() {
     </main>
   );
 }
+
