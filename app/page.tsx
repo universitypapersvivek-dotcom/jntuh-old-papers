@@ -293,6 +293,45 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Sponsor Banner - RPJ Records Point JNTUH */}
+      <section className="mx-auto max-w-5xl px-4 pt-4">
+        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-slate-500 sm:text-xs">
+          <span className="font-semibold tracking-wider text-slate-400 uppercase">
+            Sponsored
+          </span>
+          <div className="flex items-center gap-3">
+            <a
+              href="https://instagram.com/_recordspoint_jntuh"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-[#1b365d] hover:underline"
+            >
+              @_recordspoint_jntuh
+            </a>
+            <span className="text-slate-300">|</span>
+            <a
+              href="tel:+919032049896"
+              className="font-medium text-[#1b365d] hover:underline"
+            >
+              Call: 9032049896
+            </a>
+          </div>
+        </div>
+        <a
+          href="https://wa.me/919032049896?text=Hi%2C%20I%20saw%20your%20ad%20on%20JNTUH%20Old%20Papers"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block overflow-hidden rounded-xl border border-slate-200 bg-[#08182e] shadow-xs transition hover:border-amber-400 hover:opacity-95"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/rpj-banner.png"
+            alt="RPJ Records Point JNTUH - Record Writing, Assignment Writing, Record Books, Spiral Binds, JNTUH Papers"
+            className="block h-auto w-full"
+          />
+        </a>
+      </section>
+
       {/* Papers List */}
       <section className="mx-auto max-w-5xl px-4 py-6">
         {loading ? (
